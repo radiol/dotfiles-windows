@@ -106,6 +106,10 @@ foreach ($id in $WingetApps) {
   $extra = @()
   # Firefox はデスクトップにショートカットを作らせない
   if ($id -like "Mozilla.Firefox*") { $extra = @("--override", "/S /DesktopShortcut=false") }
+  # Codex は本体が codex-x86_64-pc-windows-msvc.exe なので、codex という名前のリンクが要る。
+  # ユーザー単位だとリンクを作れない (開発者モードが無い) ことがあり、管理者からの再インストールも
+  # 拒否されるので、マシン全体に入れて C:\Program Files\WinGet\Links にリンクを作らせる
+  if ($id -eq "OpenAI.Codex") { $extra = @("--scope", "machine") }
   winget install --id $id -e -s winget --silent --no-upgrade --accept-package-agreements --accept-source-agreements @extra
 }
 
