@@ -1,0 +1,24 @@
+# Claude Code の設定（CLAUDE.md とカスタムコマンド）は mac/linux 用の
+# radiol/dotfiles から取り込む。編集はそちらで行う。
+[".claude"]
+type = "archive"
+url = "https://github.com/radiol/dotfiles/archive/refs/heads/main.tar.gz"
+stripComponents = 2
+include = ["*/dot_claude/**"]
+refreshPeriod = "168h"
+
+# Neovim（LazyVim）と lazygit の設定も radiol/dotfiles から取り込む。
+# Windows でも XDG_CONFIG_HOME（~/.config）を見るので同じ場所に置ける。
+[".config/nvim"]
+type = "archive"
+url = "https://github.com/radiol/dotfiles/archive/refs/heads/main.tar.gz"
+stripComponents = 3
+include = ["*/dot_config/nvim/**"]
+refreshPeriod = "168h"
+
+[".config/lazygit"]
+type = "archive"
+url = "https://github.com/radiol/dotfiles/archive/refs/heads/main.tar.gz"
+stripComponents = 3
+include = ["*/dot_config/lazygit/**"]
+refreshPeriod = "168h"

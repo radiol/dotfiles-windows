@@ -1,0 +1,15 @@
+# このリポジトリを編集するときに使うツール（dotfiles として配置はしない）
+#   mise install && mise run setup
+[tools]
+actionlint = "1.7.12" # GitHub Actions のワークフロー
+lefthook = "2.3.3"    # git hook
+stylua = "2.7.0"      # Lua（wezterm.lua）
+taplo = "0.10.0"      # TOML
+
+[tasks.setup]
+description = "git hook（lefthook）を有効にする"
+run = "lefthook install"
+
+[tasks.lint]
+description = "全ファイルを整形してチェックする"
+run = "lefthook run pre-commit --all-files"

@@ -1,0 +1,46 @@
+# Global gitignore
+.git/
+*.orig
+.ssh/
+ssh/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Linux
+*~
+
+# Claude
+**/.claude/settings.local.json
+
+# VSCode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# JetBrains
+.idea/
+*.iml
+
+# Vim
+*.swp
+*.swo
+
+# Secrets & Credentials
+.env*
+!.env.example
+!.env.sample
+*.pem
+credentials.csv
+**/google-service-account*.json
+
+# Jujutsu
+.jj/

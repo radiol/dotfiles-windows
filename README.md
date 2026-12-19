@@ -1,0 +1,70 @@
+# dotfiles-windows
+
+Windows 用の dotfiles。[chezmoi](https://github.com/twpayne/chezmoi) で管理する。
+macOS / Linux 用は [radiol/dotfiles](https://github.com/radiol/dotfiles)。
+
+## インストール
+
+Windows PowerShell で実行し、終わったらターミナルを開き直す（`chezmoi` を PATH に通すため）。
+
+```powershell
+winget install -e --id twpayne.chezmoi
+winget install -e --id Git.Git
+Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+```
+
+```powershell
+chezmoi init --apply radiol/dotfiles-windows
+```
+
+途中で管理者権限を求められる。終わったら再起動する（キーボードの設定は再起動後に反映）。
+
+## 構成
+
+| ファイル | 内容 |
+|---|---|
+| `run_onchange_before_setup.ps1` | アプリのインストール、広告・おすすめの停止、Microsoft IME の除外、キーボード設定、WSL（Ubuntu）のインストール。入れるアプリ・削除するアプリ・Office の種類・キーボード・WSL のディストリビューションは先頭の「設定」で変える。このファイルが変わると再実行される |
+| `run_after_hide-dotfiles.ps1` | ホームフォルダの `.` で始まるファイルを隠す（毎回実行） |
+| `dot_config/git/` | git の設定（credential helper は Git Credential Manager） |
+| `dot_config/wezterm/wezterm.lua` | WezTerm（既定のシェルは PowerShell 7） |
+| `AppData/Roaming/topgrade.toml` | topgrade（Windows では `%APPDATA%` から読まれる） |
+| `.chezmoiexternal.toml` | `~/.claude`、`~/.config/nvim`、`~/.config/lazygit` を radiol/dotfiles から取り込む |
+| `.github/workflows/windows.yml` | CI。スクリプトの構文チェックと、Windows のランナーで `chezmoi init --apply` して結果を確かめる（Office と WSL は入れない）。push・PR・毎週月曜に実行 |
+
+## 開発
+
+ツールは [mise](https://mise.jdx.dev) で入れる（`mise.toml`。ホームフォルダには配置しない）。
+clone したら一度だけ実行する。
+
+```powershell
+winget install -e --id jdx.mise
+mise trust
+mise install
+mise run setup   # lefthook の git hook を有効にする
+```
+
+`git commit` の前に lefthook（`lefthook.yml`）が、コミットするファイルを整形・チェックする。整形で変わったファイルは自動でステージし直す。
+
+| 対象 | ツール |
+|---|---|
+| `*.toml` | taplo（整形） |
+| `*.lua` | StyLua（整形） |
+| `*.ps1` | PSScriptAnalyzer（整形とチェック。設定は `PSScriptAnalyzerSettings.psd1`）。日本語を含むのに BOM が無ければ付ける |
+| `.github/workflows/*.yml` | actionlint |
+
+PSScriptAnalyzer は mise で入れられないので、`scripts/powershell.ps1` が初回に `%LOCALAPPDATA%\cache\psmodules` へダウンロードする。
+全ファイルをまとめて整形・チェックするには `mise run lint`（CI でも同じものを実行する）。
+
+## radiol/dotfiles との関係
+
+- `~/.claude`、`~/.config/nvim`、`~/.config/lazygit` は radiol/dotfiles から取り込んでいるので、編集はそちらで行う。
+  取り込みは 1 週間ごと。すぐ反映するには `chezmoi apply --refresh-externals`。
+- `wezterm.lua` と git の設定はコピーなので、radiol/dotfiles 側を変えたら手で合わせる。
+
+## Google 日本語入力のキー設定
+
+キー設定はバイナリファイルに保存される。一度プロパティで設定したら、次のコマンドで登録する。
+
+```powershell
+chezmoi add "$env:USERPROFILE\AppData\LocalLow\Google\Google Japanese Input\config1.db"
+```

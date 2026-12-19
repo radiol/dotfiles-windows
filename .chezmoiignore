@@ -1,0 +1,6 @@
+README.md
+# リポジトリの開発用（ホームフォルダには置かない）
+mise.toml
+lefthook.yml
+PSScriptAnalyzerSettings.psd1
+scripts

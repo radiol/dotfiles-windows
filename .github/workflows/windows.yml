@@ -1,0 +1,164 @@
+# Windows のまっさらな環境で README の手順どおり chezmoi init --apply を実行し、
+# dotfiles とセットアップスクリプトが動くことを確かめる。
+name: windows
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  # winget のパッケージ ID や radiol/dotfiles 側の変更で壊れていないか、週 1 回確かめる
+  schedule:
+    - cron: "0 0 * * 1"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  # commit 前と同じ整形・チェック（lefthook）と、Windows PowerShell 5.1 での構文チェック
+  lint:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: jdx/mise-action@v5
+
+      - name: Format and lint (lefthook)
+        run: mise run lint
+
+      - name: Check formatting changed nothing
+        run: git diff --exit-code
+
+      # 新しい PC でセットアップを動かすのは 5.1 なので、本物の 5.1 で構文を確かめる
+      # （BOM と PowerShell 7 での構文は lefthook 側で見ている）
+      - name: Parse with Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          $failed = $false
+          foreach ($f in Get-ChildItem run_*.ps1) {
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$null, [ref]$errors) | Out-Null
+            if ($errors) { $failed = $true; $errors | ForEach-Object { Write-Host "::error file=$($f.Name)::$($_.Extent.StartLineNumber): $($_.Message)" } }
+          }
+          if ($failed) { exit 1 }
+
+  # README の手順で実際に適用し、結果を確かめる
+  apply:
+    needs: lint
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install chezmoi (README の手順)
+        run: |
+          winget --version
+          winget install -e --id twpayne.chezmoi --silent --accept-package-agreements --accept-source-agreements
+          $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
+          Split-Path (Get-Command chezmoi -ErrorAction Stop).Source | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+
+      - name: Prepare source
+        run: |
+          # chezmoi init radiol/dotfiles-windows の代わりに、このコミットをソースにする
+          $src = "$HOME\.local\share\chezmoi"
+          New-Item -ItemType Directory -Force (Split-Path $src) | Out-Null
+          Copy-Item -Recurse $env:GITHUB_WORKSPACE $src
+          # CI では入れないものを None にする（5.1 で読めるよう BOM 付きのまま書き戻す）
+          #   Office: 数 GB ある / WSL: ランナーでは入れ子の仮想化が使えない
+          $setup = "$src\run_onchange_before_setup.ps1"
+          $text = [IO.File]::ReadAllText($setup)
+          foreach ($name in "OfficeProduct", "WslDistro") {
+            $pattern = '(?m)^\$' + $name + '\s*=\s*"[^"]*"'
+            if ($text -notmatch $pattern) { Write-Host "::error::`$$name not found"; exit 1 }
+            $text = $text -replace $pattern, "`$$name = `"None`""
+          }
+          [IO.File]::WriteAllText($setup, $text, [Text.UTF8Encoding]::new($true))
+          Select-String -Path $setup -Pattern '^\$(OfficeProduct|WslDistro)' | ForEach-Object Line
+          # 新しい PC には pwsh が無く、セットアップは Windows PowerShell 5.1 で動く。CI でもそれに合わせる
+          New-Item -ItemType Directory -Force "$HOME\.config\chezmoi" | Out-Null
+          @(
+            '[interpreters.ps1]'
+            'command = "powershell"'
+            'args = ["-NoLogo"]'
+          ) | Set-Content -Encoding utf8 "$HOME\.config\chezmoi\chezmoi.toml"
+
+      - name: chezmoi init --apply
+        run: chezmoi init --apply --no-tty
+
+      - name: Verify dotfiles
+        run: |
+          $ErrorActionPreference = "Stop"
+          $failed = [Collections.Generic.List[string]]::new()
+          function Check($Name, [scriptblock]$Test) {
+            try { $ok = & $Test } catch { $ok = $false; Write-Host $_ }
+            if ($ok) { Write-Host "ok   $Name" } else { Write-Host "FAIL $Name"; $failed.Add($Name) }
+          }
+
+          # 配置されたファイル
+          foreach ($p in ".config\git\config", ".config\git\ignore", ".config\wezterm\wezterm.lua",
+                         "AppData\Roaming\topgrade.toml") {
+            Check "file $p" { Test-Path "$HOME\$p" -PathType Leaf }
+          }
+          # radiol/dotfiles から取り込むもの
+          foreach ($p in ".claude", ".config\nvim", ".config\lazygit") {
+            Check "external $p" { @(Get-ChildItem -Recurse -File "$HOME\$p").Count -gt 0 }
+          }
+          Check "chezmoi verify" { chezmoi verify --exclude scripts; $LASTEXITCODE -eq 0 }
+
+          # run_after_hide-dotfiles.ps1
+          Check "hidden .config" { [bool]((Get-Item -Force "$HOME\.config").Attributes -band [IO.FileAttributes]::Hidden) }
+
+          # 環境変数
+          $expected = @{
+            XDG_CONFIG_HOME = "$HOME\.config"
+            XDG_DATA_HOME   = "$HOME\.local\share"
+            XDG_STATE_HOME  = "$HOME\.local\state"
+            XDG_CACHE_HOME  = "$env:LOCALAPPDATA\cache"
+            CC              = "gcc"
+          }
+          foreach ($k in $expected.Keys) {
+            Check "env $k" { [Environment]::GetEnvironmentVariable($k, "User") -eq $expected[$k] }
+          }
+
+          # レジストリ
+          $Adv = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced"
+          Check "reg Start_IrisRecommendations" { (Get-ItemPropertyValue $Adv Start_IrisRecommendations) -eq 0 }
+          Check "reg AdvertisingInfo" { (Get-ItemPropertyValue "HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo" Enabled) -eq 0 }
+          Check "reg DisableSearchBoxSuggestions" { (Get-ItemPropertyValue "HKCU:\Software\Policies\Microsoft\Windows\Explorer" DisableSearchBoxSuggestions) -eq 1 }
+          Check "reg Caps Lock -> Ctrl" { $null -ne (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\Keyboard Layout")."Scancode Map" }
+
+          # フォント
+          Check "font UDEV Gothic" { Test-Path "$env:LOCALAPPDATA\Microsoft\Windows\Fonts\UDEVGothic35NF-Regular.ttf" }
+
+          # winget で入れたアプリ（セットアップの $WingetApps の一覧すべて。スクリプトは実行せずに読み取る）
+          $ast = [System.Management.Automation.Language.Parser]::ParseFile("$env:GITHUB_WORKSPACE\run_onchange_before_setup.ps1", [ref]$null, [ref]$null)
+          $assign = $ast.Find({ param($a) $a -is [System.Management.Automation.Language.AssignmentStatementAst] -and $a.Left.VariablePath.UserPath -eq "WingetApps" }, $true)
+          $ids = $assign.Right.FindAll({ param($a) $a -is [System.Management.Automation.Language.StringConstantExpressionAst] }, $true).Value
+          Check "WingetApps found" { $ids.Count -gt 0 }
+          foreach ($id in $ids) {
+            Check "winget $id" { winget list -e --id $id --accept-source-agreements | Out-Null; $LASTEXITCODE -eq 0 }
+          }
+
+          # 新しいシェルで使えるコマンド（PATH はレジストリから読み直す）
+          $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
+          foreach ($c in "pwsh", "git", "gh", "delta", "nvim", "lazygit", "tree-sitter", "gcc", "rg", "fd",
+                         "fzf", "node", "topgrade", "wezterm", "chezmoi") {
+            Check "command $c" { $null -ne (Get-Command $c -ErrorAction SilentlyContinue) }
+          }
+          Check "git reads ~/.config/git/config" { (git config --get pager.diff) -eq "delta" }
+
+          if ($failed.Count) { Write-Host "::error::$($failed.Count) check(s) failed: $($failed -join ', ')"; exit 1 }
+          exit 0
+
+      - name: Second apply does not rerun setup
+        run: |
+          # 何も変えていなければ run_onchange の setup は実行対象にならない
+          $status = chezmoi status
+          $status
+          if ($status -match "setup\.ps1") { Write-Host "::error::setup.ps1 would run again"; exit 1 }
+          chezmoi apply --no-tty
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }

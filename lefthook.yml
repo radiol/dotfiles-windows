@@ -1,0 +1,28 @@
+# git commit の前に、コミットするファイルを整形してチェックする。
+# ツールは mise.toml で入れる（mise install のあと mise run setup で有効になる）。
+# 整形して変わったファイルは自動でステージし直す。
+
+# ** がルート直下のファイルにも当たるようにする
+glob_matcher: doublestar
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: toml
+      glob: "**/*.toml"
+      run: mise exec -- taplo fmt {staged_files}
+      stage_fixed: true
+
+    - name: lua
+      glob: "**/*.lua"
+      run: mise exec -- stylua {staged_files}
+      stage_fixed: true
+
+    - name: powershell
+      glob: "**/*.ps1"
+      run: mise exec -- pwsh -NoProfile -File scripts/powershell.ps1 -Fix {staged_files}
+      stage_fixed: true
+
+    - name: actionlint
+      glob: ".github/workflows/*.yml"
+      run: mise exec -- actionlint {staged_files}

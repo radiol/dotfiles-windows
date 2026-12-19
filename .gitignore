@@ -1,0 +1,27 @@
+# ホワイトリスト形式: いったん全部無視して、管理するものだけ許可する
+
+/*
+
+# リポジトリの管理用
+!/.gitignore
+!/README.md
+!/.github/
+!/mise.toml
+!/lefthook.yml
+!/PSScriptAnalyzerSettings.psd1
+!/scripts/
+
+# chezmoi の特殊ファイル（.chezmoidata/ .chezmoiexternal.toml .chezmoiignore など）
+!/.chezmoi*
+
+# 配置するファイル（chezmoi の命名規則: dot_xxx → ~/.xxx、private_xxx など）
+!/dot_*
+!/private_*
+!/AppData/
+
+# chezmoi apply で実行するスクリプト
+!/run_*
+
+# 許可したフォルダの中でも、Windows が勝手に作るファイルは無視する
+Thumbs.db
+desktop.ini

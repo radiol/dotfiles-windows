@@ -1,0 +1,31 @@
+[user]
+	name = radiol
+	email = radiol@github.com
+[init]
+	defaultBranch = main
+[alias]
+[pager]
+	diff = delta
+	log = delta
+	reflog = delta
+	show = delta
+
+[delta]
+	side-by-side = true
+	line-numbers = true
+	keep-plus-minus-markers = true
+	plus-color = "#012800"
+	minus-color = "#340001"
+	theme = "Cattpuccin frappe"
+	navigate = true
+
+[interactive]
+	diffFilter = delta --color-only
+[credential]
+	helper = manager
+[credential "https://github.com"]
+	helper = 
+	helper = !gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !gh auth git-credential
