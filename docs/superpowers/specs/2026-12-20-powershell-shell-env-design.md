@@ -6,7 +6,7 @@ mac/linux の zsh (radiol/dotfiles の `dot_config/zsh/`) と同じ操作感を�
 
 ## ゴール
 
-- starship, zoxide, carapace を winget で入れ、pwsh で有効にする
+- starship, zoxide, carapace, ghq を winget で入れ、pwsh で有効にする
 - PSReadLine: 履歴からの予測表示 (zsh-autosuggestions 相当) と色付け (fast-syntax-highlighting 相当)
 - PSFzf: fzf で履歴検索などを行う
 - zsh と同じキー割り当て・fzf 設定
@@ -14,7 +14,7 @@ mac/linux の zsh (radiol/dotfiles の `dot_config/zsh/`) と同じ操作感を�
 ## 対象外
 
 - Windows PowerShell 5.1 (PSReadLine 2.0 は予測表示が無い。WezTerm の既定シェルは pwsh 7)
-- ghq (Ctrl+]), eza / gomi / xcp のエイリアス (Windows では入れていない)
+- eza / gomi / xcp のエイリアス (Windows では入れていない)
 
 ## 制約
 
@@ -32,7 +32,7 @@ mac/linux の zsh (radiol/dotfiles の `dot_config/zsh/`) と同じ操作感を�
 
 ### インストール (`run_onchange_before_setup.ps1`)
 
-- `$WingetApps` に `Starship.Starship`, `ajeetdsouza.zoxide`, `rsteube.Carapace` を追加
+- `$WingetApps` に `Starship.Starship`, `ajeetdsouza.zoxide`, `rsteube.Carapace`, `x-motemen.ghq` を追加
 - PSFzf を PSGallery から AllUsers で入れる (PSWindowsUpdate と同じ理由: CurrentUser だと OneDrive のドキュメントに入る)
 
 ### `$PROFILE` の stub (`run_onchange_after_powershell-profile.ps1`, 管理者不要)
@@ -49,11 +49,12 @@ mac/linux の zsh (radiol/dotfiles の `dot_config/zsh/`) と同じ操作感を�
 - carapace: `carapace _carapace powershell`。Tab を MenuComplete にする
 - PSReadLine: `EditMode Emacs`, `PredictionSource History`, `PredictionViewStyle InlineView` (→ で確定)。色は Catppuccin Frappe
 - PSFzf: Ctrl+R 履歴検索, Ctrl+T ファイル, Alt+C ディレクトリ移動
+- ghq: Ctrl+] で `ghq list` を fzf で選んで移動 (zsh の fzf_ghq.zsh と同じ)
 - fzf: `FZF_DEFAULT_OPTS` を zsh と同じにする (Windows ではクリップボードに `Set-Clipboard` 相当, エディタは nvim)。`FZF_DEFAULT_COMMAND` / `FZF_ALT_C_COMMAND` は fd を使う
 
 ### CI (`.github/workflows/windows.yml`)
 
-- コマンド starship, zoxide, carapace を確認
+- コマンド starship, zoxide, carapace, ghq を確認
 - `~/.config/powershell/profile.ps1` と `~/.config/starship.toml` が置かれたか確認
 - `$PROFILE` が profile 本体を読み込むか確認
 - pwsh で profile を読み込んでエラーが出ないか確認
