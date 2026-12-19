@@ -25,7 +25,7 @@ chezmoi init --apply radiol/dotfiles-windows
 |---|---|
 | `run_onchange_before_setup.ps1` | アプリのインストール、広告・おすすめの停止、Microsoft IME の除外、キーボード設定、WSL（Ubuntu）のインストール。入れるアプリ・削除するアプリ・Office の種類・キーボード・WSL のディストリビューションは先頭の「設定」で変える。このファイルが変わると再実行される |
 | `run_after_hide-dotfiles.ps1` | ホームフォルダの `.` で始まるファイルを隠す（毎回実行） |
-| `run_onchange_after_powershell-profile.ps1` | `$PROFILE`（PowerShell 7）に `~/.config/powershell/profile.ps1` を読み込む 1 行を書く。OneDrive でドキュメントが移っていても動く。既存の内容は消さない |
+| `run_after_powershell-profile.ps1` | `$PROFILE`（PowerShell 7）に `~/.config/powershell/profile.ps1` を読み込む 1 行を書く。OneDrive でドキュメントが移っていても動く。既存の内容は消さない |
 | `dot_config/git/` | git の設定（credential helper は Git Credential Manager） |
 | `dot_config/autohotkey/ime.ahk` | 無変換で IME オフ、変換で IME オン。キーはアプリに渡さない。セットアップでサインイン時に自動起動するよう登録する |
 | `dot_config/powershell/profile.ps1` | PowerShell 7 の設定。starship、zoxide（`cd` は `z`、Ctrl+Z で `zi`）、carapace の補完、PSReadLine の履歴からの予測と色付け、PSFzf（Ctrl+T・Ctrl+R・Alt+C）、ghq（Ctrl+]）。zsh と同じキー割り当て |

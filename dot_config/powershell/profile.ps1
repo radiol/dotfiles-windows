@@ -1,5 +1,5 @@
 ﻿# PowerShell 7 の設定 (mac/linux の zsh と同じ操作感にする)
-#   $PROFILE から読み込まれる (run_onchange_after_powershell-profile.ps1 が読み込み行を書く)
+#   $PROFILE から読み込まれる (run_after_powershell-profile.ps1 が読み込み行を書く)
 #   ツールは入っているものだけ有効にする
 
 # 対話的に使っているときだけ, キー割り当てや色を設定する
@@ -116,9 +116,9 @@ if (Get-Command carapace -ErrorAction Ignore) {
 if ($interactive -and (Get-Module PSReadLine) -and (Get-Command fzf -ErrorAction Ignore) -and
   (Get-Module -ListAvailable PSFzf)) {
   Import-Module PSFzf
-  # fd があれば, zsh の FZF_ALT_C_COMMAND と同じく fd でファイルとディレクトリを探す
+  # ファイルとディレクトリの一覧は, 上で設定した FZF_DEFAULT_COMMAND と FZF_ALT_C_COMMAND (fd) を使う
   Set-PsFzfOption -PSReadlineChordProvider "Ctrl+t" -PSReadlineChordReverseHistory "Ctrl+r" `
-    -PSReadlineChordSetLocation "Alt+c" -EnableFd:([bool](Get-Command fd -ErrorAction Ignore))
+    -PSReadlineChordSetLocation "Alt+c"
 }
 
 # ---------------------------------------------------------
