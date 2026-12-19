@@ -13,3 +13,7 @@ run = "lefthook install"
 [tasks.lint]
 description = "全ファイルを整形してチェックする"
 run = "lefthook run pre-commit --all-files"
+
+[tasks.test]
+description = "PowerShell の profile のテスト"
+run = "pwsh -NoProfile -File scripts/test-powershell-profile.ps1"
