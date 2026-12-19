@@ -159,7 +159,11 @@ if (-not (Test-Path "$fontDir\UDEVGothic35NF-Regular.ttf")) {
     $zip = Join-Path $env:TEMP $asset.name
     $out = Join-Path $env:TEMP "udev-gothic"
     Invoke-WebRequest $asset.browser_download_url -OutFile $zip
-    Expand-Archive $zip -DestinationPath $out -Force
+    # Expand-Archive は使わない. pwsh から chezmoi 経由で起動されると PSModulePath に
+    # PowerShell 7 のモジュールが残り, 5.1 では PowerShell 7 版の Expand-Archive が読まれて失敗する
+    Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [IO.Compression.ZipFile]::ExtractToDirectory($zip, $out)
     New-Item -ItemType Directory -Path $fontDir -Force | Out-Null
     $fontReg = "HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts"
     Get-ChildItem $out -Recurse -Filter *.ttf | ForEach-Object {
