@@ -11,6 +11,7 @@
 !/lefthook.yml
 !/PSScriptAnalyzerSettings.psd1
 !/scripts/
+!/docs/
 
 # chezmoi の特殊ファイル（.chezmoidata/ .chezmoiexternal.toml .chezmoiignore など）
 !/.chezmoi*
