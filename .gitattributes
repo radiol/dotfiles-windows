@@ -1,0 +1,2 @@
+# 改行は LF に統一する (core.autocrlf の設定によらず)
+* text=auto eol=lf

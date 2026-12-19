@@ -4,6 +4,7 @@
 
 # リポジトリの管理用
 !/.gitignore
+!/.gitattributes
 !/README.md
 !/.github/
 !/mise.toml
