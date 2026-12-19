@@ -116,11 +116,9 @@ if (Get-Command carapace -ErrorAction Ignore) {
 if ($interactive -and (Get-Module PSReadLine) -and (Get-Command fzf -ErrorAction Ignore) -and
   (Get-Module -ListAvailable PSFzf)) {
   Import-Module PSFzf
-  Set-PsFzfOption -PSReadlineChordProvider "Ctrl+t" -PSReadlineChordReverseHistory "Ctrl+r"
-  Set-PSReadLineKeyHandler -Chord Alt+c -ScriptBlock {
-    Invoke-FuzzySetLocation
-    [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt()
-  }
+  # fd があれば, zsh の FZF_ALT_C_COMMAND と同じく fd でファイルとディレクトリを探す
+  Set-PsFzfOption -PSReadlineChordProvider "Ctrl+t" -PSReadlineChordReverseHistory "Ctrl+r" `
+    -PSReadlineChordSetLocation "Alt+c" -EnableFd:([bool](Get-Command fd -ErrorAction Ignore))
 }
 
 # ---------------------------------------------------------
@@ -130,9 +128,11 @@ if ($interactive -and (Get-Module PSReadLine) -and (Get-Command fzf -ErrorAction
 if ($interactive -and (Get-Module PSReadLine) -and (Get-Command ghq -ErrorAction Ignore) -and
   (Get-Command fzf -ErrorAction Ignore)) {
   Set-PSReadLineKeyHandler -Chord "Ctrl+]" -ScriptBlock {
-    $root = ghq root
-    $repo = ghq list | fzf --height=50% --preview "dir /b `"$root\{1}`""
-    if ($repo) { Set-Location (Join-Path $root $repo) }
+    # & { } で包み, 変数がグローバルに残らないようにする
+    & {
+      $repo = ghq list --full-path | fzf --no-multi --height=50% --preview "dir /b {}"
+      if ($repo) { Set-Location $repo }
+    }
     [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt()
   }
 }
