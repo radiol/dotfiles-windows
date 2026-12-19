@@ -146,7 +146,7 @@ jobs:
           # 新しいシェルで使えるコマンド（PATH はレジストリから読み直す）
           $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
           foreach ($c in "pwsh", "git", "gh", "delta", "nvim", "lazygit", "tree-sitter", "gcc", "rg", "fd",
-                         "fzf", "node", "topgrade", "wezterm", "chezmoi") {
+                         "fzf", "node", "topgrade", "wezterm", "chezmoi", "codex") {
             Check "command $c" { $null -ne (Get-Command $c -ErrorAction SilentlyContinue) }
           }
           Check "git reads ~/.config/git/config" { (git config --get pager.diff) -eq "delta" }

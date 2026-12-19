@@ -15,6 +15,7 @@ $WingetApps = @(
   "Bitwarden.Bitwarden"
   "Anthropic.Claude"       # Claude デスクトップアプリ
   "Anthropic.ClaudeCode"   # Claude Code（winget 版は自動更新されない）
+  "OpenAI.Codex"           # Codex CLI
   "Tailscale.Tailscale"
   "wez.wezterm"
   # Neovim（LazyVim）と必要なツール
