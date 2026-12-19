@@ -22,3 +22,9 @@ url = "https://github.com/radiol/dotfiles/archive/refs/heads/main.tar.gz"
 stripComponents = 3
 include = ["*/dot_config/lazygit/**"]
 refreshPeriod = "168h"
+
+# starship のプロンプトの設定も radiol/dotfiles と共通にする
+[".config/starship.toml"]
+type = "file"
+url = "https://raw.githubusercontent.com/radiol/dotfiles/main/dot_config/starship.toml"
+refreshPeriod = "168h"

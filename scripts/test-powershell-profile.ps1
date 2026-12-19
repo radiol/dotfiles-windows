@@ -53,4 +53,34 @@ try {
   Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
 }
 
+# dot_config/powershell/profile.ps1 のテスト
+#   別の pwsh で読み込み, 確かめる式の結果を exit code で返す (0 なら成功)
+$profileBody = Join-Path $root "dot_config\powershell\profile.ps1"
+$pwshExe = (Get-Process -Id $PID).Path
+function Test-Profile([string]$Assert, [string]$Setup = "") {
+  $command = "$Setup; . '$profileBody'; if ($Assert) { exit 0 } else { exit 1 }"
+  & $pwshExe -NoProfile -NonInteractive -Command $command | Out-Null
+  $LASTEXITCODE -eq 0
+}
+
+# 出力がリダイレクトされているので, 対話用の設定は飛ばされる
+Check "non-interactive" { Test-Profile '$Error.Count -eq 0' }
+
+# ツールが 1 つも無くてもエラーを出さない
+$minimalPath = "$env:SystemRoot\System32;$(Split-Path $pwshExe)"
+Check "missing tools" { Test-Profile '$Error.Count -eq 0' "`$env:Path = '$minimalPath'" }
+
+$fdCommand = "fd --hidden --follow --exclude .git --exclude node_modules"
+$fzfAssert = "`$env:FZF_DEFAULT_OPTS.Contains('--layout=reverse') -and `$env:FZF_DEFAULT_OPTS.Contains(`"--prompt='$([char]0x223C) '`")"
+if (Get-Command fd -ErrorAction SilentlyContinue) {
+  $fzfAssert += " -and `$env:FZF_DEFAULT_COMMAND -eq '$fdCommand' -and `$env:FZF_ALT_C_COMMAND -eq '$fdCommand --type d'"
+}
+Check "env FZF" { Test-Profile $fzfAssert }
+
+if (Get-Command zoxide -ErrorAction SilentlyContinue) {
+  Check "cd is z" { Test-Profile '(Get-Alias cd).Definition -eq "z"' }
+} else {
+  Write-Host "skip cd is z (zoxide is not installed)"
+}
+
 if ($failed) { exit 1 }
