@@ -26,6 +26,10 @@ $WingetApps = @(
   "BurntSushi.ripgrep.MSVC"
   "sharkdp.fd"
   "junegunn.fzf"
+  "Starship.Starship"   # プロンプト (~/.config/starship.toml)
+  "ajeetdsouza.zoxide"  # cd を z にする
+  "rsteube.Carapace"    # コマンドの補完
+  "x-motemen.ghq"       # リポジトリの管理. PowerShell の Ctrl+] で移動
   "OpenJS.NodeJS.LTS"                 # Copilot と、Mason で入れる LSP の一部に必要
   "topgrade-rs.topgrade"
   "Google.JapaneseIME"
@@ -141,13 +145,17 @@ if ($OfficeProduct -ne "None" -and -not $officeInstalled) {
   }
 }
 
-# PSWindowsUpdate（topgrade から Windows Update を実行するため）
-# AllUsers で入れる（CurrentUser だと OneDrive 同期中のドキュメントフォルダに入る）
-if (-not (Get-Module -ListAvailable PSWindowsUpdate)) {
+# PSGallery のモジュールは AllUsers で入れる
+# (CurrentUser だと OneDrive 同期中のドキュメントフォルダに入る. AllUsers なら pwsh 7 からも見える)
+$psModules = @(
+  "PSWindowsUpdate"  # topgrade から Windows Update を実行するため
+  "PSFzf"            # fzf で履歴検索など (~/.config/powershell/profile.ps1)
+) | Where-Object { -not (Get-Module -ListAvailable $_) }
+if ($psModules) {
   Set-ExecutionPolicy RemoteSigned -Scope LocalMachine -Force
   Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force | Out-Null
   Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
-  Install-Module PSWindowsUpdate -Scope AllUsers -Force
+  foreach ($m in $psModules) { Install-Module $m -Scope AllUsers -Force }
 }
 
 # UDEV Gothic（WezTerm のフォント。ユーザー単位でインストール）

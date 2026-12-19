@@ -103,7 +103,7 @@ jobs:
 
           # 配置されたファイル
           foreach ($p in ".config\git\config", ".config\git\ignore", ".config\wezterm\wezterm.lua",
-                         "AppData\Roaming\topgrade.toml") {
+                         "AppData\Roaming\topgrade.toml", ".config\powershell\profile.ps1", ".config\starship.toml") {
             Check "file $p" { Test-Path "$HOME\$p" -PathType Leaf }
           }
           # radiol/dotfiles から取り込むもの
@@ -157,10 +157,17 @@ jobs:
           # 新しいシェルで使えるコマンド（PATH はレジストリから読み直す）
           $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
           foreach ($c in "pwsh", "git", "gh", "delta", "nvim", "lazygit", "tree-sitter", "gcc", "rg", "fd",
-                         "fzf", "node", "topgrade", "wezterm", "chezmoi", "codex") {
+                         "fzf", "node", "topgrade", "wezterm", "chezmoi", "codex", "starship", "zoxide", "carapace", "ghq") {
             Check "command $c" { $null -ne (Get-Command $c -ErrorAction SilentlyContinue) }
           }
           Check "git reads ~/.config/git/config" { (git config --get pager.diff) -eq "delta" }
+
+          # PowerShell の profile (この step は pwsh なので, pwsh 7 から見えるかの確認になる)
+          Check "module PSFzf" { $null -ne (Get-Module -ListAvailable PSFzf) }
+          $stub = Join-Path ([Environment]::GetFolderPath("MyDocuments")) "PowerShell\Microsoft.PowerShell_profile.ps1"
+          $loadLine = '$p = Join-Path $HOME ".config\powershell\profile.ps1"; if (Test-Path $p) { . $p }'
+          Check "`$PROFILE loads profile" { (Test-Path $stub) -and (Get-Content $stub) -contains $loadLine }
+          Check "profile loads without errors" { pwsh -NoLogo -NonInteractive -Command 'exit $Error.Count'; $LASTEXITCODE -eq 0 }
 
           if ($failed.Count) { Write-Host "::error::$($failed.Count) check(s) failed: $($failed -join ', ')"; exit 1 }
           exit 0
