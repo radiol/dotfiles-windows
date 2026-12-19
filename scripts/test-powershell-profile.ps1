@@ -1,4 +1,4 @@
-﻿# run_onchange_after_powershell-profile.ps1 のテスト
+﻿# run_after_powershell-profile.ps1 のテスト
 #   pwsh -NoProfile -File scripts/test-powershell-profile.ps1
 $ErrorActionPreference = "Stop"
 $root = Split-Path $PSScriptRoot
@@ -12,7 +12,7 @@ $tmp = Join-Path $env:TEMP "test-powershell-profile-$([guid]::NewGuid().ToString
 New-Item -ItemType Directory -Force $tmp | Out-Null
 try {
   # chezmoi と同じく Windows PowerShell 5.1 で動かす
-  $stub = Join-Path $root "run_onchange_after_powershell-profile.ps1"
+  $stub = Join-Path $root "run_after_powershell-profile.ps1"
   function Invoke-Stub($Path) {
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $stub -ProfilePath $Path | Out-Null
     $script:lastExit = $LASTEXITCODE

@@ -35,7 +35,7 @@ mac/linux の zsh (radiol/dotfiles の `dot_config/zsh/`) と同じ操作感を�
 - `$WingetApps` に `Starship.Starship`, `ajeetdsouza.zoxide`, `rsteube.Carapace`, `x-motemen.ghq` を追加
 - PSFzf を PSGallery から AllUsers で入れる (PSWindowsUpdate と同じ理由: CurrentUser だと OneDrive のドキュメントに入る)
 
-### `$PROFILE` の stub (`run_onchange_after_powershell-profile.ps1`, 管理者不要)
+### `$PROFILE` の stub (`run_after_powershell-profile.ps1`, 管理者不要)
 
 - `[Environment]::GetFolderPath("MyDocuments")\PowerShell\Microsoft.PowerShell_profile.ps1` に、`~/.config/powershell/profile.ps1` を dot-source する行を書く
 - 既存の profile があれば、その行が無いときだけ追記する (既存の内容は消さない)
