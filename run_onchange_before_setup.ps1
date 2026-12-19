@@ -29,6 +29,7 @@ $WingetApps = @(
   "OpenJS.NodeJS.LTS"                 # Copilot と、Mason で入れる LSP の一部に必要
   "topgrade-rs.topgrade"
   "Google.JapaneseIME"
+  "AutoHotkey.AutoHotkey"  # 無変換/変換で IME を切り替える (~/.config/autohotkey/ime.ahk)
   "twpayne.chezmoi"
 )
 
@@ -251,6 +252,21 @@ if ($CapsToCtrl) {
   Set-Reg $ScancodeKey "Scancode Map" $map "Binary"
 } else {
   Remove-ItemProperty $ScancodeKey "Scancode Map" -ErrorAction SilentlyContinue
+}
+
+# 無変換 -> IME オフ, 変換 -> IME オン (AutoHotkey) をサインイン時に起動する.
+# Google 日本語入力では, 直接入力のときの無変換がアプリに渡ってしまい,
+# ターミナルでは NUL 文字 (PowerShell では "@") になるため, キーごと横取りする.
+# ime.ahk は chezmoi がこのスクリプトの後で配置するので, 初回は再起動後から動く.
+$ahkExe = @(
+  "$env:ProgramFiles\AutoHotkey\v2\AutoHotkey64.exe"
+  "$env:LOCALAPPDATA\Programs\AutoHotkey\v2\AutoHotkey64.exe"
+) | Where-Object { Test-Path $_ } | Select-Object -First 1
+if ($ahkExe) {
+  $ahkFile = "$env:USERPROFILE\.config\autohotkey\ime.ahk"
+  Set-Reg "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" "ime-ahk" "`"$ahkExe`" `"$ahkFile`"" "String"
+} else {
+  Write-Warning "AutoHotkey64.exe が見つからないため、ime.ahk の自動起動を登録していません"
 }
 
 # ============================================================
