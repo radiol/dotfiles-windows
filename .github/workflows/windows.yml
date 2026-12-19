@@ -139,8 +139,16 @@ jobs:
           $assign = $ast.Find({ param($a) $a -is [System.Management.Automation.Language.AssignmentStatementAst] -and $a.Left.VariablePath.UserPath -eq "WingetApps" }, $true)
           $ids = $assign.Right.FindAll({ param($a) $a -is [System.Management.Automation.Language.StringConstantExpressionAst] }, $true).Value
           Check "WingetApps found" { $ids.Count -gt 0 }
+          # WinLibs など, フォルダーごと PATH に入れる portable パッケージは, 入っていても
+          # winget list -e --id で見つからないことがある. その場合は winget が書いた
+          # アンインストール情報 (WinGetPackageIdentifier) で確かめる
+          $arpIds = Get-ChildItem "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall", "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall" |
+            Get-ItemProperty | Where-Object { $_.WinGetPackageIdentifier } | ForEach-Object WinGetPackageIdentifier
           foreach ($id in $ids) {
-            Check "winget $id" { winget list -e --id $id --accept-source-agreements | Out-Null; $LASTEXITCODE -eq 0 }
+            Check "winget $id" {
+              winget list -e --id $id --accept-source-agreements | Out-Null
+              ($LASTEXITCODE -eq 0) -or ($arpIds -contains $id)
+            }
           }
 
           # 新しいシェルで使えるコマンド（PATH はレジストリから読み直す）
