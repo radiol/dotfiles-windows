@@ -256,11 +256,10 @@ $Adv = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced"
 Set-Reg $Adv "Start_IrisRecommendations" 0      # スタートのおすすめ
 Set-Reg $Adv "Start_AccountNotifications" 0     # スタートのアカウント通知
 Set-Reg $Adv "ShowSyncProviderNotifications" 0  # エクスプローラーの広告
-# ウィジェット. この 2 つは Windows の UCPD (ユーザーの選択を保護するドライバー) が
-# PowerShell や reg.exe からの書き込みを止めることがある. 止められたら設定画面で切る
-$widgetHint = "設定 > 個人用設定 > タスク バー でウィジェットをオフにしてください"
-Set-Reg $Adv "TaskbarDa" 0 -Hint $widgetHint
-Set-Reg "HKLM:\SOFTWARE\Policies\Microsoft\Dsh" "AllowNewsAndInterests" 0 -Hint $widgetHint
+# ウィジェット. Windows の UCPD (ユーザーの選択を保護するドライバー) が PowerShell や reg.exe からの
+# 書き込みを止めることがあるので, その場合は設定画面で手動でオフにする.
+# ポリシー (Dsh の AllowNewsAndInterests) も同じく止められるので設定しない
+Set-Reg $Adv "TaskbarDa" 0 -Hint "設定 > 個人用設定 > タスク バー でウィジェットをオフにしてください"
 
 # 検索のハイライトと Web 検索
 Set-Reg "HKCU:\Software\Microsoft\Windows\CurrentVersion\SearchSettings" "IsDynamicSearchBoxEnabled" 0
