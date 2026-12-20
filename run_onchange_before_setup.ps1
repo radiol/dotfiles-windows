@@ -124,7 +124,11 @@ foreach ($k in $XDG.Keys) {
 # ============================================================
 # 1. アプリ（winget）
 # ============================================================
+# どのアプリを入れているかを表示する (Write-Host はセットアップのログにも残る)
+$i = 0
 foreach ($id in $WingetApps) {
+  $i++
+  Write-Host ("[{0}/{1}] {2}" -f $i, $WingetApps.Count, $id) -ForegroundColor Cyan
   $extra = @()
   # Firefox はデスクトップにショートカットを作らせない
   if ($id -like "Mozilla.Firefox*") { $extra = @("--override", "/S /DesktopShortcut=false") }
@@ -147,6 +151,7 @@ foreach ($id in $WingetApps) {
 # Microsoft 365（Office 展開ツールで日本語版を入れる）
 $officeInstalled = Test-Path "C:\Program Files\Microsoft Office\root\Office16\WINWORD.EXE"
 if ($OfficeProduct -ne "None" -and -not $officeInstalled) {
+  Write-Host "Microsoft 365 ($OfficeProduct)" -ForegroundColor Cyan
   winget install --id Microsoft.OfficeDeploymentTool -e -s winget --silent --no-upgrade --accept-package-agreements --accept-source-agreements
   $odt = "C:\Program Files\OfficeDeploymentTool\setup.exe"
   if (Test-Path $odt) {
@@ -186,7 +191,10 @@ if ($psModules) {
   }
   Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force | Out-Null
   Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
-  foreach ($m in $psModules) { Install-Module $m -Scope AllUsers -Force }
+  foreach ($m in $psModules) {
+    Write-Host "PowerShell module $m" -ForegroundColor Cyan
+    Install-Module $m -Scope AllUsers -Force
+  }
 }
 
 # UDEV Gothic（WezTerm のフォント。ユーザー単位でインストール）
@@ -322,6 +330,7 @@ if ($WslDistro -ne "None") {
   $env:WSL_UTF8 = "1"  # wsl.exe の出力を UTF-16 ではなく UTF-8 にする
   $registered = @(wsl.exe --list --quiet 2>$null | ForEach-Object { $_.Trim() })
   if ($registered -notcontains $WslDistro) {
+    Write-Host "WSL $WslDistro" -ForegroundColor Cyan
     wsl.exe --install $WslDistro --no-launch
     if ($LASTEXITCODE -ne 0) {
       Write-Warning "WSL の $WslDistro を入れられませんでした。再起動してから wsl.exe --install $WslDistro を実行してください"
