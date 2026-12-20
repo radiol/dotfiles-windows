@@ -12,7 +12,7 @@ $WingetApps = @(
   "GitHub.cli"
   "dandavison.delta"       # git の pager
   "Mozilla.Firefox.ja"
-  "Bitwarden.Bitwarden"
+  # Bitwarden は winget で入れるとブラウザ拡張の生体認証と連携できないので, ここでは入れない
   "Anthropic.Claude"       # Claude デスクトップアプリ
   "Anthropic.ClaudeCode"   # Claude Code（winget 版は自動更新されない）
   "OpenAI.Codex"           # Codex CLI
