@@ -1,0 +1,3 @@
+# bat の設定 (Windows では %APPDATA%\bat\config を読む)
+# テーマは mac/linux と同じ Catppuccin Frappe (bat に最初から入っている)
+--theme="Catppuccin Frappe"
