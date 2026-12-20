@@ -35,7 +35,7 @@ chezmoi init --apply radiol/dotfiles-windows
 | `AppData/Roaming/topgrade.toml` | topgrade（Windows では `%APPDATA%` から読まれる） |
 | `AppData/Roaming/bat/config` | bat のテーマ（Catppuccin Frappe）。Windows では `%APPDATA%` から読まれる |
 | `AppData/Roaming/fd/ignore` | fd が探さないフォルダ（AppData、OneDrive など）。Windows では `%APPDATA%` だけを読む |
-| `.chezmoiexternal.toml` | `~/.claude`、`~/.config/nvim`、`~/.config/lazygit`、`~/.config/starship.toml` を radiol/dotfiles から取り込む。gh の拡張機能 [gh-q](https://github.com/kawarimidoll/gh-q)（`gh q` で fzf で選んだリポジトリを ghq で clone）を `~/.local/share/gh/extensions` に clone する |
+| `.chezmoiexternal.toml` | `~/.claude`、`~/.config/nvim`、`~/.config/lazygit`、`~/.config/starship.toml` を radiol/dotfiles から取り込む。gh の拡張機能 [gh-q](https://github.com/HikaruEgashira/gh-q)（ghq の代替。`gh q get` で `~/ghq` に clone、`gh q --` で fzf で選んだリポジトリに移動）を `~/.local/share/gh/extensions` に clone する |
 | `.github/workflows/windows.yml` | CI。スクリプトの構文チェックと、Windows のランナーで `chezmoi init --apply` して結果を確かめる（Office と WSL は入れない）。push・PR・毎週月曜に実行 |
 
 ## 開発

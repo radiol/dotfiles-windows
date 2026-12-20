@@ -29,10 +29,10 @@ type = "file"
 url = "https://raw.githubusercontent.com/radiol/dotfiles/main/dot_config/starship.toml"
 refreshPeriod = "168h"
 
-# gh の拡張機能 gh-q (gh q で自分のリポジトリを fzf で選び, ghq get で clone する).
+# gh の拡張機能 gh-q (ghq の代替. gh q get で ~/ghq に clone し, gh q -- で fzf で選んだリポジトリに移動する).
 # gh extension install は gh auth login の後でないと動かないので, 拡張機能を置く
 # フォルダ ($XDG_DATA_HOME/gh/extensions) に直接 clone する. gh extension upgrade でも更新できる.
 [".local/share/gh/extensions/gh-q"]
 type = "git-repo"
-url = "https://github.com/kawarimidoll/gh-q.git"
+url = "https://github.com/HikaruEgashira/gh-q.git"
 refreshPeriod = "168h"
