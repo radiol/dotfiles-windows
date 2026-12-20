@@ -93,10 +93,13 @@ $setupLog = Join-Path $HOME ".local\state\dotfiles\setup.log"
 New-Item -ItemType Directory -Force (Split-Path $setupLog) | Out-Null
 Start-Transcript -Path $setupLog -Force | Out-Null
 
-function Set-Reg($Path, $Name, $Value, $Type = "DWord") {
+function Set-Reg($Path, $Name, $Value, $Type = "DWord", $Hint = "") {
   if (-not (Test-Path $Path)) { New-Item -Path $Path -Force | Out-Null }
+  # 既に同じ値なら書かない (UCPD に書き込みを止められるキーでも警告を出さずに済む)
+  $current = (Get-ItemProperty -Path $Path -Name $Name -ErrorAction SilentlyContinue).$Name
+  if ($null -ne $current -and "$current" -eq "$Value") { return }
   try { Set-ItemProperty -Path $Path -Name $Name -Value $Value -Type $Type -Force -ErrorAction Stop }
-  catch { Write-Warning "書き込めませんでした: $Path\$Name" }
+  catch { Write-Warning "書き込めませんでした: $Path\$Name ($($_.Exception.Message)) $Hint" }
 }
 
 # ============================================================
@@ -253,8 +256,11 @@ $Adv = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced"
 Set-Reg $Adv "Start_IrisRecommendations" 0      # スタートのおすすめ
 Set-Reg $Adv "Start_AccountNotifications" 0     # スタートのアカウント通知
 Set-Reg $Adv "ShowSyncProviderNotifications" 0  # エクスプローラーの広告
-Set-Reg $Adv "TaskbarDa" 0                      # ウィジェット（拒否される場合あり）
-Set-Reg "HKLM:\SOFTWARE\Policies\Microsoft\Dsh" "AllowNewsAndInterests" 0  # ウィジェット（ポリシー）
+# ウィジェット. この 2 つは Windows の UCPD (ユーザーの選択を保護するドライバー) が
+# PowerShell や reg.exe からの書き込みを止めることがある. 止められたら設定画面で切る
+$widgetHint = "設定 > 個人用設定 > タスク バー でウィジェットをオフにしてください"
+Set-Reg $Adv "TaskbarDa" 0 -Hint $widgetHint
+Set-Reg "HKLM:\SOFTWARE\Policies\Microsoft\Dsh" "AllowNewsAndInterests" 0 -Hint $widgetHint
 
 # 検索のハイライトと Web 検索
 Set-Reg "HKCU:\Software\Microsoft\Windows\CurrentVersion\SearchSettings" "IsDynamicSearchBoxEnabled" 0
