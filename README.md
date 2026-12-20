@@ -17,7 +17,9 @@ Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
 chezmoi init --apply radiol/dotfiles-windows
 ```
 
-途中で管理者権限を求められる。終わったら再起動する（キーボードの設定は再起動後に反映）。
+途中で管理者権限を求められる。管理者のウィンドウは、終わると Enter を押すまで待つ（出力は `~/.local/state/dotfiles/setup.log` にも残る）。終わったら再起動する（キーボードの設定は再起動後に反映）。
+
+ウィジェットは、Windows の保護機能（UCPD）がスクリプトからの変更を止めることがあるので、「設定 > 個人用設定 > タスク バー」で手動でオフにする。
 
 ## 構成
 
