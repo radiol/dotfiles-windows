@@ -164,6 +164,7 @@ jobs:
           }
           Check "git reads ~/.config/git/config" { (git config --get pager.diff) -eq "delta" }
           Check "bat theme" { (bat --list-themes --color=never | Out-String).Contains("Catppuccin Frappe") }
+          Check "setup log shows winget progress" { (Get-Content "$HOME\.local\state\dotfiles\setup.log" -Raw) -match "\[1/\d+\] \S" }
 
           # PowerShell の profile (この step は pwsh なので, pwsh 7 から見えるかの確認になる)
           Check "module PSFzf" { $null -ne (Get-Module -ListAvailable PSFzf) }
