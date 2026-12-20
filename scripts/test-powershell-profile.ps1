@@ -77,10 +77,7 @@ if (Get-Command fd -ErrorAction SilentlyContinue) {
 }
 Check "env FZF" { Test-Profile $fzfAssert }
 
-if (Get-Command zoxide -ErrorAction SilentlyContinue) {
-  Check "cd is z" { Test-Profile '(Get-Alias cd).Definition -eq "z"' }
-} else {
-  Write-Host "skip cd is z (zoxide is not installed)"
-}
+# スクリプトの cd が zoxide の z に置き換わらない (z は別の場所に移動しうる)
+Check "cd is Set-Location when non-interactive" { Test-Profile '(Get-Alias cd).Definition -eq "Set-Location"' }
 
 if ($failed) { exit 1 }
