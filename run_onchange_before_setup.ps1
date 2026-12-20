@@ -25,6 +25,8 @@ $WingetApps = @(
   "BrechtSanders.WinLibs.POSIX.UCRT"  # treesitter のパーサーをビルドする gcc
   "BurntSushi.ripgrep.MSVC"
   "sharkdp.fd"
+  "sharkdp.bat"         # cat の色付き版. fzf のプレビューにも使う
+  "eza-community.eza"   # ls の代わり. PowerShell の la, ll, lt, llt
   "junegunn.fzf"
   "Starship.Starship"   # プロンプト (~/.config/starship.toml)
   "ajeetdsouza.zoxide"  # cd を z にする
