@@ -182,8 +182,7 @@ if ($OfficeProduct -ne "None" -and -not $officeInstalled) {
 # PSGallery のモジュールは AllUsers で入れる
 # (CurrentUser だと OneDrive 同期中のドキュメントフォルダに入る. AllUsers なら pwsh 7 からも見える)
 $psModules = @(
-  "PSWindowsUpdate"  # topgrade から Windows Update を実行するため
-  "PSFzf"            # fzf で履歴検索など (~/.config/powershell/profile.ps1)
+  "PSFzf"  # fzf で履歴検索など (~/.config/powershell/profile.ps1)
 ) | Where-Object { -not (Get-Module -ListAvailable $_) }
 if ($psModules) {
   # このスクリプトは -ExecutionPolicy Bypass で動くので, LocalMachine を変えると
