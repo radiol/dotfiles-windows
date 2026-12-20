@@ -88,6 +88,11 @@ if (-not $isAdmin) {
   exit $p.ExitCode
 }
 
+# 出力をログに残す (管理者のウィンドウは別に開くので, 後から見返せるようにする)
+$setupLog = Join-Path $HOME ".local\state\dotfiles\setup.log"
+New-Item -ItemType Directory -Force (Split-Path $setupLog) | Out-Null
+Start-Transcript -Path $setupLog -Force | Out-Null
+
 function Set-Reg($Path, $Name, $Value, $Type = "DWord") {
   if (-not (Test-Path $Path)) { New-Item -Path $Path -Force | Out-Null }
   try { Set-ItemProperty -Path $Path -Name $Name -Value $Value -Type $Type -Force -ErrorAction Stop }
@@ -127,6 +132,10 @@ foreach ($id in $WingetApps) {
   # 入れるのを winget が拒否する (0x8A15007D). その場合はマシン全体に入れ直す
   if ($LASTEXITCODE -eq -1978335107) {
     winget install --id $id -e -s winget --silent --no-upgrade --accept-package-agreements --accept-source-agreements --scope machine
+  }
+  # winget の出力はログに残らないので, 失敗したものは警告にする (既に入っている 0x8A150061 は除く)
+  if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne -1978335135) {
+    Write-Warning ("winget install {0} に失敗しました (0x{1:X8})" -f $id, $LASTEXITCODE)
   }
 }
 
@@ -322,3 +331,10 @@ foreach ($d in @([Environment]::GetFolderPath("Desktop"), "$env:PUBLIC\Desktop")
 
 Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
 Write-Host "`nWindows の初期設定が終わりました。キーボードと WSL の変更は再起動後に反映されます。"
+Write-Host "ログ: $setupLog"
+Stop-Transcript | Out-Null
+
+# 管理者として別に開いたウィンドウは, 結果を読めるよう Enter を押すまで閉じない
+if ($args -contains "-Elevated") {
+  Read-Host "Enter で閉じる" | Out-Null
+}
