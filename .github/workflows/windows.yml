@@ -111,6 +111,7 @@ jobs:
           foreach ($p in ".claude", ".config\nvim", ".config\lazygit") {
             Check "external $p" { @(Get-ChildItem -Recurse -File "$HOME\$p").Count -gt 0 }
           }
+          Check "gh extension gh-q" { Test-Path "$HOME\.local\share\gh\extensions\gh-q\gh-q" -PathType Leaf }
           Check "chezmoi verify" { chezmoi verify --exclude scripts; $LASTEXITCODE -eq 0 }
 
           # run_after_hide-dotfiles.ps1
