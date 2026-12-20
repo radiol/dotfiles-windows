@@ -68,6 +68,13 @@ $WslDistro = "Ubuntu"
 
 $ErrorActionPreference = "Continue"
 
+# pwsh から chezmoi 経由で Windows PowerShell 5.1 が起動されると, PSModulePath に PowerShell 7 の
+# モジュールの場所が残り, 5.1 で PowerShell 7 版の PowerShellGet などが読まれて失敗する.
+# 5.1 では, 5.1 のモジュールの場所 (WindowsPowerShell を含むもの) だけにする
+if ($PSVersionTable.PSEdition -ne "Core") {
+  $env:PSModulePath = ($env:PSModulePath -split ";" | Where-Object { $_ -match "WindowsPowerShell" }) -join ";"
+}
+
 # 管理者でなければ、管理者の Windows PowerShell で自分を実行し直す
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $isAdmin) {
