@@ -12,7 +12,7 @@ $WingetApps = @(
   "GitHub.cli"
   "dandavison.delta"       # git の pager
   "Mozilla.Firefox.ja"
-  "Bitwarden.Bitwarden"
+  "Bitwarden.Bitwarden"    # exe 版 (nullsoft) を入れる. 下のループを参照
   "Anthropic.Claude"       # Claude デスクトップアプリ
   "Anthropic.ClaudeCode"   # Claude Code（winget 版は自動更新されない）
   "OpenAI.Codex"           # Codex CLI
@@ -136,6 +136,9 @@ foreach ($id in $WingetApps) {
   # ユーザー単位だとリンクを作れない (開発者モードが無い) ことがあり、管理者からの再インストールも
   # 拒否されるので、マシン全体に入れて C:\Program Files\WinGet\Links にリンクを作らせる
   if ($id -eq "OpenAI.Codex") { $extra = @("--scope", "machine") }
+  # Bitwarden は既定だと msix 版が入り, ブラウザ拡張の生体認証と連携できない.
+  # ホームページと同じ exe 版 (nullsoft) を指定する
+  if ($id -eq "Bitwarden.Bitwarden") { $extra = @("--installer-type", "nullsoft") }
   winget install --id $id -e -s winget --silent --no-upgrade --accept-package-agreements --accept-source-agreements @extra
   # zip を展開するだけの portable パッケージ (fd, zoxide など) は, 管理者からユーザー単位に
   # 入れるのを winget が拒否する (0x8A15007D). その場合はマシン全体に入れ直す
