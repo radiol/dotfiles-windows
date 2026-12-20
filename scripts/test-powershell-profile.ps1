@@ -80,4 +80,33 @@ Check "env FZF" { Test-Profile $fzfAssert }
 # スクリプトの cd が zoxide の z に置き換わらない (z は別の場所に移動しうる)
 Check "cd is Set-Location when non-interactive" { Test-Profile '(Get-Alias cd).Definition -eq "Set-Location"' }
 
+# eza と bat は, 偽のコマンド (引数をそのまま表示する .cmd) を PATH の先頭に置いて確かめる
+$fake = Join-Path $env:TEMP "test-powershell-profile-fake-$([guid]::NewGuid().ToString('N'))"
+New-Item -ItemType Directory -Force $fake | Out-Null
+try {
+  foreach ($tool in "eza", "bat") {
+    [IO.File]::WriteAllText((Join-Path $fake "$tool.cmd"), "@echo %*`r`n")
+  }
+  $withFake = "`$env:Path = '$fake;' + `$env:Path"
+  $withoutTools = "`$env:Path = '$minimalPath'"
+
+  Check "eza defines ll" {
+    Test-Profile '@("la", "ll", "lt", "llt" | Where-Object { (Get-Command $_ -ErrorAction Ignore).CommandType -eq "Function" }).Count -eq 4' $withFake
+  }
+  Check "eza passes args" {
+    Test-Profile '($o = ll C:\Windows | Out-String) -and $o.Contains("-alh") -and $o.Contains("--group-directories-first") -and $o.Contains("C:\Windows")' $withFake
+  }
+  Check "eza missing" {
+    Test-Profile '(-not (Get-Command ll -ErrorAction Ignore)) -and $Error.Count -eq 0' $withoutTools
+  }
+  Check "preview with bat" {
+    Test-Profile "`$env:FZF_DEFAULT_OPTS.Contains(`"--preview='bat --color=always --style=numbers {}'`")" $withFake
+  }
+  Check "preview without bat" {
+    Test-Profile "`$env:FZF_DEFAULT_OPTS.Contains(`"--preview='type {}'`")" $withoutTools
+  }
+} finally {
+  Remove-Item -Recurse -Force $fake -ErrorAction SilentlyContinue
+}
+
 if ($failed) { exit 1 }
