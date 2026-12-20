@@ -116,6 +116,11 @@ foreach ($id in $WingetApps) {
   # 拒否されるので、マシン全体に入れて C:\Program Files\WinGet\Links にリンクを作らせる
   if ($id -eq "OpenAI.Codex") { $extra = @("--scope", "machine") }
   winget install --id $id -e -s winget --silent --no-upgrade --accept-package-agreements --accept-source-agreements @extra
+  # zip を展開するだけの portable パッケージ (fd, zoxide など) は, 管理者からユーザー単位に
+  # 入れるのを winget が拒否する (0x8A15007D). その場合はマシン全体に入れ直す
+  if ($LASTEXITCODE -eq -1978335107) {
+    winget install --id $id -e -s winget --silent --no-upgrade --accept-package-agreements --accept-source-agreements --scope machine
+  }
 }
 
 # Microsoft 365（Office 展開ツールで日本語版を入れる）
@@ -152,7 +157,12 @@ $psModules = @(
   "PSFzf"            # fzf で履歴検索など (~/.config/powershell/profile.ps1)
 ) | Where-Object { -not (Get-Module -ListAvailable $_) }
 if ($psModules) {
-  Set-ExecutionPolicy RemoteSigned -Scope LocalMachine -Force
+  # このスクリプトは -ExecutionPolicy Bypass で動くので, LocalMachine を変えると
+  # "Process の設定で上書きされた" というエラーが出る. 設定自体は変わるので無視する
+  if ((Get-ExecutionPolicy -Scope LocalMachine) -ne "RemoteSigned") {
+    try { Set-ExecutionPolicy RemoteSigned -Scope LocalMachine -Force -ErrorAction Stop }
+    catch [Security.SecurityException] { Write-Verbose "LocalMachine の実行ポリシーは RemoteSigned になった" }
+  }
   Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force | Out-Null
   Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
   foreach ($m in $psModules) { Install-Module $m -Scope AllUsers -Force }
