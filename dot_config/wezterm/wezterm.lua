@@ -47,6 +47,8 @@ config.initial_rows = 35
 config.font = wezterm.font("UDEV Gothic 35NF")
 config.font_size = 14
 config.use_ime = true
+-- 描画は WebGpu で行う (既定の OpenGL だと Intel Iris Xe でブロックノイズが出る)
+config.front_end = "WebGpu"
 -- window background
 config.window_background_opacity = 0.8
 config.macos_window_background_blur = 10
