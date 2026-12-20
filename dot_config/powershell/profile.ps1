@@ -8,13 +8,16 @@ $interactive = ($Host.Name -eq "ConsoleHost") -and -not [Console]::IsOutputRedir
 
 # ---------------------------------------------------------
 # fzf (radiol/dotfiles の dot_config/zsh/defe/fzf.zsh と同じ)
+#   プレビュー (? キー) は bat があれば色付きで, 無ければ type で表示する
 # ---------------------------------------------------------
+$preview = "type {}"
+if (Get-Command bat -ErrorAction Ignore) { $preview = "bat --color=always --style=numbers {}" }
 $env:FZF_DEFAULT_OPTS = @(
   "--layout=reverse"
   "--info=inline"
   "--height=80%"
   "--multi"
-  "--preview='type {}'"
+  "--preview='$preview'"
   "--preview-window=':hidden'"
   "--color='hl:148,hl+:154,pointer:032,marker:010,bg+:237,gutter:008'"
   "--prompt='∼ '"
@@ -26,10 +29,26 @@ $env:FZF_DEFAULT_OPTS = @(
   "--bind 'ctrl-v:execute(code {+})'"
   "--bind 'ctrl-y:execute-silent(echo {+} | clip)'"
 ) -join "`n"
+Remove-Variable preview
 
 if (Get-Command fd -ErrorAction Ignore) {
   $env:FZF_DEFAULT_COMMAND = "fd --hidden --follow --exclude .git --exclude node_modules"
   $env:FZF_ALT_C_COMMAND = "$env:FZF_DEFAULT_COMMAND --type d"
+}
+
+# ---------------------------------------------------------
+# eza: zsh の abbr (la, ll, lt, llt) と同じ一覧表示
+#   ls 自体は置き換えない (PowerShell の ls はオブジェクトを返し, パイプで使うため)
+#   ls を置き換えないので, 非対話のときも定義してよい
+# ---------------------------------------------------------
+if (Get-Command eza -ErrorAction Ignore) {
+  function Invoke-Eza {
+    eza -F --group-directories-first --icons --git --time-style relative @args
+  }
+  function la { Invoke-Eza -a @args }
+  function ll { Invoke-Eza -alh @args }
+  function lt { Invoke-Eza -a -T -L 3 -I ".git" @args }
+  function llt { Invoke-Eza -alh -T -L 3 -I ".git" @args }
 }
 
 # ---------------------------------------------------------
