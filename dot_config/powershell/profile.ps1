@@ -82,40 +82,41 @@ if ($interactive -and (Get-Module PSReadLine)) {
 }
 
 # ---------------------------------------------------------
-# starship
+# starship, zoxide, carapace は対話的なときだけ読み込む
+#   pwsh -File や -Command でも profile は読まれるので, スクリプトの cd が z に
+#   置き換わって別の場所に移動しないようにする (zsh でも .zshrc でだけ読み込む)
 # ---------------------------------------------------------
-if (Get-Command starship -ErrorAction Ignore) {
+# starship
+if ($interactive -and (Get-Command starship -ErrorAction Ignore)) {
   . ([scriptblock]::Create((& starship init powershell | Out-String)))
 }
 
-# ---------------------------------------------------------
 # zoxide: cd を z にする. Ctrl+Z で zi (候補から選んで移動)
-# ---------------------------------------------------------
-if (Get-Command zoxide -ErrorAction Ignore) {
+if ($interactive -and (Get-Command zoxide -ErrorAction Ignore)) {
   . ([scriptblock]::Create((& zoxide init powershell | Out-String)))
   Set-Alias -Name cd -Value z -Option AllScope -Scope Global -Force
-  if ($interactive -and (Get-Module PSReadLine)) {
+  if (Get-Module PSReadLine) {
+    # zsh と同じく, 入力行には書かずに zi を直接呼ぶ (履歴や予測に残さない)
     Set-PSReadLineKeyHandler -Chord Ctrl+z -ScriptBlock {
-      [Microsoft.PowerShell.PSConsoleReadLine]::RevertLine()
-      [Microsoft.PowerShell.PSConsoleReadLine]::Insert("zi")
-      [Microsoft.PowerShell.PSConsoleReadLine]::AcceptLine()
+      zi
+      [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt()
     }
   }
 }
 
-# ---------------------------------------------------------
 # carapace: コマンドの補完
-# ---------------------------------------------------------
-if (Get-Command carapace -ErrorAction Ignore) {
+if ($interactive -and (Get-Command carapace -ErrorAction Ignore)) {
   . ([scriptblock]::Create((& carapace _carapace powershell | Out-String)))
 }
 
 # ---------------------------------------------------------
 # PSFzf: Ctrl+T ファイル, Ctrl+R 履歴, Alt+C ディレクトリ移動
+#   Get-Module -ListAvailable はモジュールの置き場所をすべて探して遅いので, 読み込んでみて確かめる
 # ---------------------------------------------------------
-if ($interactive -and (Get-Module PSReadLine) -and (Get-Command fzf -ErrorAction Ignore) -and
-  (Get-Module -ListAvailable PSFzf)) {
-  Import-Module PSFzf
+if ($interactive -and (Get-Module PSReadLine) -and (Get-Command fzf -ErrorAction Ignore)) {
+  Import-Module PSFzf -ErrorAction Ignore
+}
+if (Get-Module PSFzf) {
   # ファイルとディレクトリの一覧は, 上で設定した FZF_DEFAULT_COMMAND と FZF_ALT_C_COMMAND (fd) を使う
   Set-PsFzfOption -PSReadlineChordProvider "Ctrl+t" -PSReadlineChordReverseHistory "Ctrl+r" `
     -PSReadlineChordSetLocation "Alt+c"

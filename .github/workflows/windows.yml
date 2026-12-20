@@ -168,6 +168,8 @@ jobs:
           $loadLine = '$p = Join-Path $HOME ".config\powershell\profile.ps1"; if (Test-Path $p) { . $p }'
           Check "`$PROFILE loads profile" { (Test-Path $stub) -and (Get-Content $stub) -contains $loadLine }
           Check "profile loads without errors" { pwsh -NoLogo -NonInteractive -Command 'exit $Error.Count'; $LASTEXITCODE -eq 0 }
+          # zoxide が入っていても, スクリプトの cd は z に置き換わらない
+          Check "cd is Set-Location in scripts" { pwsh -NoLogo -NonInteractive -Command 'if ((Get-Alias cd).Definition -eq "Set-Location") { exit 0 } else { exit 1 }'; $LASTEXITCODE -eq 0 }
 
           if ($failed.Count) { Write-Host "::error::$($failed.Count) check(s) failed: $($failed -join ', ')"; exit 1 }
           exit 0
