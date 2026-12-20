@@ -153,7 +153,15 @@ if ($interactive -and (Get-Module PSReadLine) -and (Get-Command ghq -ErrorAction
       $repo = ghq list --full-path | fzf --no-multi --height=50% --preview "dir /b {}"
       if ($repo) { Set-Location $repo }
     }
-    [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt()
+    # コンソールのコードページ (932 など) のままだと starship のアイコンが ? になるので,
+    # starship の Enable-TransientPrompt と同じく UTF-8 にしてからプロンプトを描き直す
+    $previousOutputEncoding = [Console]::OutputEncoding
+    try {
+      [Console]::OutputEncoding = [Text.Encoding]::UTF8
+      [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt()
+    } finally {
+      [Console]::OutputEncoding = $previousOutputEncoding
+    }
   }
 }
 
