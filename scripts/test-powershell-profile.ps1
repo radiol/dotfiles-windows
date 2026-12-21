@@ -80,6 +80,32 @@ Check "env FZF" { Test-Profile $fzfAssert }
 # スクリプトの cd が zoxide の z に置き換わらない (z は別の場所に移動しうる)
 Check "cd is Set-Location when non-interactive" { Test-Profile '(Get-Alias cd).Definition -eq "Set-Location"' }
 
+# abbreviation: コマンドの位置の略語だけを展開する
+$abbrCases = @(
+  # 行, カーソル (-1 は行末), 展開後の行 ($null は展開しない)
+  , @("gs", -1, "git status")
+  , @("ls; gs", -1, "ls; git status")
+  , @("ls | gs", -1, "ls | git status")
+  , @("(gs", -1, "(git status")
+  , @("gc", -1, "git commit -v")
+  , @("echo gs", -1, $null)
+  , @("`"gs", -1, $null)
+  , @("gsx", -1, $null)
+  , @("gstatus", 2, $null)
+  , @("gs --short", 2, "git status --short")
+)
+foreach ($c in $abbrCases) {
+  $lineText = $c[0].Replace("'", "''")
+  $cursorValue = if ($c[1] -lt 0) { $c[0].Length } else { $c[1] }
+  $assert = if ($null -eq $c[2]) {
+    "`$null -eq (Get-AbbreviationExpansion '$lineText' $cursorValue)"
+  } else {
+    "(`$x = Get-AbbreviationExpansion '$lineText' $cursorValue) -and " +
+    "('$lineText'.Remove(`$x.Start, `$x.Length).Insert(`$x.Start, `$x.Replacement) -eq '$($c[2].Replace("'", "''"))')"
+  }
+  Check "abbr [$($c[0])] at $cursorValue" { Test-Profile $assert }
+}
+
 # eza と bat は, 偽のコマンド (引数をそのまま表示する .cmd) を PATH の先頭に置いて確かめる
 $fake = Join-Path $env:TEMP "test-powershell-profile-fake-$([guid]::NewGuid().ToString('N'))"
 New-Item -ItemType Directory -Force $fake | Out-Null
