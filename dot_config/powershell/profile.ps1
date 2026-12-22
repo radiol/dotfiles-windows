@@ -120,6 +120,85 @@ if ($interactive -and (Get-Module PSReadLine)) {
 }
 
 # ---------------------------------------------------------
+# abbreviation: zsh-abbr と同じく, コマンドの位置に書いた略語を Space か Enter で展開する
+#   (radiol/dotfiles の dot_config/zsh/private_abbreviations から Windows で使うものを移した)
+#   引数の位置 (echo gs など) や文字列の中では展開しない
+#   展開を判定する関数は, テストできるよう非対話のときも定義する
+# ---------------------------------------------------------
+$Abbreviations = [ordered]@{
+  # chezmoi
+  abe   = "chezmoi edit ~/.config/powershell/profile.ps1"
+  cup   = "chezmoi update -v"
+  ca    = "chezmoi apply -v"
+  ce    = "chezmoi edit"
+  ccd   = "cd (chezmoi source-path)"
+  cga   = "chezmoi git -- add -A"
+  cgd   = "chezmoi git diff -v HEAD"
+  cgc   = "chezmoi git -- commit"
+  cgp   = "chezmoi git -- push origin main"
+  cpush = "chezmoi git -- add -A && chezmoi git -- commit -v && chezmoi git -- push origin main"
+  # git (gc, gcm, gp は PowerShell の組み込みエイリアスより優先して展開する)
+  ga    = "git add"
+  gaa   = "git add --all"
+  gb    = "git branch"
+  gc    = "git commit -v"
+  gco   = "git switch (git branch --format='%(refname:short)' | fzf --no-multi)"
+  gcm   = "git checkout main"
+  gd    = "git diff"
+  gf    = "git fetch"
+  gp    = "git push"
+  gpl   = "git pull"
+  gpo   = "git pull origin"
+  gpom  = "git pull origin main"
+  gpu   = "git pull upstream"
+  gpum  = "git pull upstream main"
+  gs    = "git status"
+  # lazygit, Neovim, WezTerm
+  lg    = "lazygit"
+  v     = "nvim"
+  wc    = "wezterm connect"
+}
+
+# カーソルの直前の語がコマンドの位置にある略語なら, 置き換える範囲と展開後の文字列を返す
+function Get-AbbreviationExpansion([string]$Line, [int]$Cursor) {
+  # 語の途中 (gs|tatus のように後ろに文字が続く) では展開しない
+  if ($Cursor -lt $Line.Length -and -not [char]::IsWhiteSpace($Line[$Cursor])) { return }
+  $tokens = $null
+  [void][Management.Automation.Language.Parser]::ParseInput($Line.Substring(0, $Cursor), [ref]$tokens, [ref]$null)
+  $token = $tokens | Where-Object { $_.Extent.EndOffset -eq $Cursor -and $_.Kind -ne "EndOfInput" } |
+    Select-Object -Last 1
+  if (-not $token -or -not ($token.TokenFlags -band [Management.Automation.Language.TokenFlags]::CommandName)) { return }
+  if (-not $Abbreviations.Contains($token.Text)) { return }
+  [pscustomobject]@{
+    Start       = $token.Extent.StartOffset
+    Length      = $token.Extent.EndOffset - $token.Extent.StartOffset
+    Replacement = $Abbreviations[$token.Text]
+  }
+}
+
+if ($interactive -and (Get-Module PSReadLine)) {
+  # $AtEnd: Enter のときは行の最後の語を見る (カーソルが行の途中にあっても実行するのは行全体なので)
+  function Invoke-AbbreviationExpansion([switch]$AtEnd) {
+    $line = $null
+    $cursor = $null
+    [Microsoft.PowerShell.PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$cursor)
+    if ($AtEnd) { $line = $line.TrimEnd(); $cursor = $line.Length }
+    $expansion = Get-AbbreviationExpansion $line $cursor
+    if ($expansion) {
+      [Microsoft.PowerShell.PSConsoleReadLine]::Replace($expansion.Start, $expansion.Length, $expansion.Replacement)
+    }
+  }
+  Set-PSReadLineKeyHandler -Key Spacebar -BriefDescription ExpandAbbreviation -ScriptBlock {
+    Invoke-AbbreviationExpansion
+    [Microsoft.PowerShell.PSConsoleReadLine]::Insert(" ")
+  }
+  Set-PSReadLineKeyHandler -Key Enter -BriefDescription ExpandAbbreviationAndAcceptLine -ScriptBlock {
+    Invoke-AbbreviationExpansion -AtEnd
+    [Microsoft.PowerShell.PSConsoleReadLine]::AcceptLine()
+  }
+}
+
+# ---------------------------------------------------------
 # starship, zoxide, carapace は対話的なときだけ読み込む
 #   pwsh -File や -Command でも profile は読まれるので, スクリプトの cd が z に
 #   置き換わって別の場所に移動しないようにする (zsh でも .zshrc でだけ読み込む)
