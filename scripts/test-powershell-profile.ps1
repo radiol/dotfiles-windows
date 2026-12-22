@@ -80,13 +80,15 @@ Check "env FZF" { Test-Profile $fzfAssert }
 # スクリプトの cd が zoxide の z に置き換わらない (z は別の場所に移動しうる)
 Check "cd is Set-Location when non-interactive" { Test-Profile '(Get-Alias cd).Definition -eq "Set-Location"' }
 
-# eza と bat は, 偽のコマンド (引数をそのまま表示する .cmd) を PATH の先頭に置いて確かめる
+# eza, bat, yazi は, 偽のコマンド (引数をそのまま表示する .cmd) を PATH の先頭に置いて確かめる
 $fake = Join-Path $env:TEMP "test-powershell-profile-fake-$([guid]::NewGuid().ToString('N'))"
 New-Item -ItemType Directory -Force $fake | Out-Null
 try {
   foreach ($tool in "eza", "bat") {
     [IO.File]::WriteAllText((Join-Path $fake "$tool.cmd"), "@echo %*`r`n")
   }
+  # cmd は = でも引数を区切るので, --cwd-file=<ファイル> の <ファイル> は %2 に入る
+  [IO.File]::WriteAllText((Join-Path $fake "yazi.cmd"), "@echo %SystemRoot%> `"%~2`"`r`n")
   $withFake = "`$env:Path = '$fake;' + `$env:Path"
   $withoutTools = "`$env:Path = '$minimalPath'"
 
@@ -98,6 +100,13 @@ try {
   }
   Check "eza missing" {
     Test-Profile '(-not (Get-Command ll -ErrorAction Ignore)) -and $Error.Count -eq 0' $withoutTools
+  }
+  # 偽の yazi は --cwd-file=<ファイル> に %SystemRoot% を書く (q で終了したときと同じ)
+  Check "yazi y moves to cwd-file" {
+    Test-Profile '(Get-Command y).CommandType -eq "Function" -and $(y; $PWD.Path -eq $env:SystemRoot)' $withFake
+  }
+  Check "yazi missing" {
+    Test-Profile '(-not (Get-Command y -ErrorAction Ignore)) -and $Error.Count -eq 0' $withoutTools
   }
   Check "preview with bat" {
     Test-Profile "`$env:FZF_DEFAULT_OPTS.Contains(`"--preview='bat --color=always --style=numbers {}'`")" $withFake

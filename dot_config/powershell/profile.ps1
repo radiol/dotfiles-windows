@@ -52,6 +52,25 @@ if (Get-Command eza -ErrorAction Ignore) {
 }
 
 # ---------------------------------------------------------
+# yazi: y で起動し, q で終了するとその場所に移動する (Q なら移動しない)
+#   (radiol/dotfiles の dot_config/zsh/custom_command/yazi-cd.zsh と同じ)
+# ---------------------------------------------------------
+if (Get-Command yazi -ErrorAction Ignore) {
+  function y {
+    $tmp = (New-TemporaryFile).FullName
+    try {
+      yazi @args --cwd-file="$tmp"
+      $cwd = Get-Content -LiteralPath $tmp -Encoding UTF8
+      if ($cwd -and $cwd -ne $PWD.Path -and (Test-Path -LiteralPath $cwd -PathType Container)) {
+        Set-Location -LiteralPath (Resolve-Path -LiteralPath $cwd).Path
+      }
+    } finally {
+      Remove-Item -LiteralPath $tmp -ErrorAction Ignore
+    }
+  }
+}
+
+# ---------------------------------------------------------
 # PSReadLine: 履歴からの予測 (zsh-autosuggestions) と色付け (fast-syntax-highlighting)
 #   EditMode を変えるとキー割り当てが初期化されるので, 他のキー割り当てより先に設定する
 # ---------------------------------------------------------

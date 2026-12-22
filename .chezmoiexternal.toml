@@ -23,6 +23,16 @@ stripComponents = 3
 include = ["*/dot_config/lazygit/**"]
 refreshPeriod = "168h"
 
+# yazi の設定も radiol/dotfiles から取り込む. Windows では XDG_CONFIG_HOME を見ず
+# %APPDATA%\yazi\config を読むので, そこに置く. プラグイン (plugins/ と package.toml) は
+# run_onchange_after_install-yazi-packages.ps1 が ya pkg で入れる. exact ではないので消されない.
+["AppData/Roaming/yazi/config"]
+type = "archive"
+url = "https://github.com/radiol/dotfiles/archive/refs/heads/main.tar.gz"
+stripComponents = 3
+include = ["*/dot_config/yazi/**"]
+refreshPeriod = "168h"
+
 # starship のプロンプトの設定も radiol/dotfiles と共通にする
 [".config/starship.toml"]
 type = "file"
