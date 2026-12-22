@@ -108,7 +108,7 @@ jobs:
             Check "file $p" { Test-Path "$HOME\$p" -PathType Leaf }
           }
           # radiol/dotfiles から取り込むもの
-          foreach ($p in ".claude", ".config\nvim", ".config\lazygit") {
+          foreach ($p in ".claude", ".config\nvim", ".config\lazygit", "AppData\Roaming\yazi\config") {
             Check "external $p" { @(Get-ChildItem -Recurse -File "$HOME\$p").Count -gt 0 }
           }
           Check "gh extension gh-q" { Test-Path "$HOME\.local\share\gh\extensions\gh-q\gh-q" -PathType Leaf }
@@ -124,6 +124,7 @@ jobs:
             XDG_STATE_HOME  = "$HOME\.local\state"
             XDG_CACHE_HOME  = "$env:LOCALAPPDATA\cache"
             CC              = "gcc"
+            YAZI_FILE_ONE   = "$env:ProgramFiles\Git\usr\bin\file.exe"
           }
           foreach ($k in $expected.Keys) {
             Check "env $k" { [Environment]::GetEnvironmentVariable($k, "User") -eq $expected[$k] }
@@ -160,10 +161,11 @@ jobs:
           $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
           foreach ($c in "pwsh", "git", "gh", "delta", "nvim", "lazygit", "tree-sitter", "gcc", "rg", "fd",
                          "fzf", "node", "topgrade", "wezterm", "chezmoi", "codex", "starship", "zoxide", "carapace", "ghq",
-                         "bat", "eza") {
+                         "bat", "eza", "yazi", "ya") {
             Check "command $c" { $null -ne (Get-Command $c -ErrorAction SilentlyContinue) }
           }
           Check "git reads ~/.config/git/config" { (git config --get pager.diff) -eq "delta" }
+          Check "yazi plugin smart-enter" { Test-Path "$env:APPDATA\yazi\config\plugins\smart-enter.yazi\main.lua" -PathType Leaf }
           Check "bat theme" { (bat --list-themes --color=never | Out-String).Contains("Catppuccin Frappe") }
           Check "setup log shows winget progress" { (Get-Content "$HOME\.local\state\dotfiles\setup.log" -Raw) -match "\[1/\d+\] \S" }
 
