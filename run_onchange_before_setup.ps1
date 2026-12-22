@@ -32,6 +32,7 @@ $WingetApps = @(
   "ajeetdsouza.zoxide"  # cd を z にする
   "rsteube.Carapace"    # コマンドの補完
   "x-motemen.ghq"       # リポジトリの管理. PowerShell の Ctrl+] で移動
+  "sxyazi.yazi"         # ファイルマネージャー. PowerShell の y で起動し, 終了時の場所に移動する
   "OpenJS.NodeJS.LTS"                 # Copilot と、Mason で入れる LSP の一部に必要
   "topgrade-rs.topgrade"
   "Google.JapaneseIME"
@@ -120,6 +121,9 @@ foreach ($k in $XDG.Keys) {
 
 # tree-sitter CLI は既定で MSVC（cl.exe）を使うので、WinLibs の gcc を使わせる
 [Environment]::SetEnvironmentVariable("CC", "gcc", "User")
+
+# yazi はファイルの種類を file コマンドで調べる. Git for Windows に付いてくる file.exe を使わせる
+[Environment]::SetEnvironmentVariable("YAZI_FILE_ONE", "$env:ProgramFiles\Git\usr\bin\file.exe", "User")
 
 # ============================================================
 # 1. アプリ（winget）
