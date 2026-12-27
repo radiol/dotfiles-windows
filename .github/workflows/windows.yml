@@ -46,7 +46,7 @@ jobs:
           }
           if ($failed) { exit 1 }
 
-      - name: Test PowerShell profile
+      - name: Test PowerShell scripts
         run: mise run test
 
   # README の手順で実際に適用し、結果を確かめる
@@ -104,7 +104,8 @@ jobs:
           # 配置されたファイル
           foreach ($p in ".config\git\config", ".config\git\ignore", ".config\wezterm\wezterm.lua",
                          "AppData\Roaming\topgrade.toml", ".config\powershell\profile.ps1", ".config\starship.toml",
-                         "AppData\Roaming\bat\config", "AppData\Roaming\fd\ignore") {
+                         "AppData\Roaming\bat\config", "AppData\Roaming\fd\ignore",
+                         ".local\bin\upgrade-winget-machine.ps1") {
             Check "file $p" { Test-Path "$HOME\$p" -PathType Leaf }
           }
           # radiol/dotfiles から取り込むもの
