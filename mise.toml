@@ -15,5 +15,8 @@ description = "全ファイルを整形してチェックする"
 run = "lefthook run pre-commit --all-files"
 
 [tasks.test]
-description = "PowerShell の profile のテスト"
-run = "pwsh -NoProfile -File scripts/test-powershell-profile.ps1"
+description = "PowerShell のスクリプトのテスト"
+run = [
+  "pwsh -NoProfile -File scripts/test-powershell-profile.ps1",
+  "pwsh -NoProfile -File scripts/test-upgrade-winget-machine.ps1",
+]

@@ -58,6 +58,9 @@ notify_end = "never"
 
 # Commands to run before anything
 [pre_commands]
+# マシン全体に入れた portable パッケージ (codex, fzf など) は, 管理者でないと更新できない.
+# 標準の winget の処理 (管理者でない winget upgrade --all) で失敗しないように, 先に更新しておく
+"winget (machine)" = '& "$HOME\.local\bin\upgrade-winget-machine.ps1"'
 #"Emacs Snapshot" = "rm -rf ~/.emacs.d/elpa.bak && cp -rl ~/.emacs.d/elpa ~/.emacs.d/elpa.bak"
 
 # Custom commands

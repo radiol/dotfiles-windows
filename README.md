@@ -33,7 +33,8 @@ chezmoi init --apply radiol/dotfiles-windows
 | `dot_config/autohotkey/ime.ahk` | 無変換で IME オフ、変換で IME オン。キーはアプリに渡さない。セットアップでサインイン時に自動起動するよう登録する |
 | `dot_config/powershell/profile.ps1` | PowerShell 7 の設定。starship、zoxide（`cd` は `z`、Ctrl+Z で `zi`）、carapace の補完、PSReadLine の履歴からの予測と色付け、PSFzf（Ctrl+T・Ctrl+R・Alt+C）、ghq（Ctrl+]）、eza の `la`・`ll`・`lt`・`llt`（`ls` はそのまま）、fzf のプレビュー（`?` キー、bat があれば色付き）、yazi の `y`（終了した場所に移動）。zsh と同じキー割り当て |
 | `dot_config/wezterm/wezterm.lua` | WezTerm（既定のシェルは PowerShell 7） |
-| `AppData/Roaming/topgrade.toml` | topgrade（Windows では `%APPDATA%` から読まれる） |
+| `AppData/Roaming/topgrade.toml` | topgrade（Windows では `%APPDATA%` から読まれる）。最初に `upgrade-winget-machine.ps1` を実行する |
+| `dot_local/bin/upgrade-winget-machine.ps1` | マシン全体に入れた winget の portable パッケージ（codex、fzf など）を管理者で更新する。更新があるときだけ管理者権限を求める。管理者でない `winget upgrade --all` では `0x80070005 : Access is denied` で失敗するので、手動で更新するときは先にこれを実行する |
 | `AppData/Roaming/bat/config` | bat のテーマ（Catppuccin Frappe）。Windows では `%APPDATA%` から読まれる |
 | `AppData/Roaming/fd/ignore` | fd が探さないフォルダ（AppData、OneDrive など）。Windows では `%APPDATA%` だけを読む |
 | `.chezmoiexternal.toml` | `~/.claude`、`~/.config/nvim`、`~/.config/lazygit`、`~/.config/starship.toml`、yazi の設定（`%APPDATA%\yazi\config`。Windows では `~/.config/yazi` を読まない）を radiol/dotfiles から取り込む。gh の拡張機能 [gh-q](https://github.com/HikaruEgashira/gh-q)（ghq の代替。`gh q get` で `~/ghq` に clone、`gh q --` で fzf で選んだリポジトリに移動）を `~/.local/share/gh/extensions` に clone する |
@@ -62,7 +63,7 @@ mise run setup   # lefthook の git hook を有効にする
 
 PSScriptAnalyzer は mise で入れられないので、`scripts/powershell.ps1` が初回に `%LOCALAPPDATA%\cache\psmodules` へダウンロードする。
 全ファイルをまとめて整形・チェックするには `mise run lint`（CI でも同じものを実行する）。
-PowerShell の profile のテストは `mise run test`。
+PowerShell の profile と `upgrade-winget-machine.ps1` のテストは `mise run test`。
 
 ## radiol/dotfiles との関係
 
